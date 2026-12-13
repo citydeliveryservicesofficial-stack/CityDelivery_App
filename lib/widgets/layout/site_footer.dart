@@ -292,9 +292,28 @@ class SiteFooter extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Saranya Gopinath',
+                              'Gopinath',
                               style: AppText.display(
                                 size: 24,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(height: 20),
+                            Text(
+                              'CO-FOUNDERS',
+                              style: AppText.body(
+                                size: 13,
+                                weight: FontWeight.w700,
+                                letterSpacing: 2,
+                                color: AppColors.yellow,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Maha Lakshmi · Malathy · Kavitha · Babu',
+                              style: AppText.body(
+                                size: 16,
+                                weight: FontWeight.w600,
                                 color: Colors.white,
                               ),
                             ),
