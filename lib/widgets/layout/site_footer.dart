@@ -310,7 +310,7 @@ class SiteFooter extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Maha Lakshmi · Malathy · Kavitha · Babu',
+                              'Maha Lakshmi · Dr M Prabhu · Eswaramoorthy · Babu',
                               style: AppText.body(
                                 size: 16,
                                 weight: FontWeight.w600,
