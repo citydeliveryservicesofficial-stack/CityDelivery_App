@@ -33,9 +33,8 @@ class SiteFooter extends StatelessWidget {
       const NavLink(Routes.privacy, 'Privacy Policy'),
       const NavLink(Routes.terms, 'Terms and Conditions'),
     ];
-    final socials = Site.social.entries
-        .where((e) => e.value.isNotEmpty)
-        .toList();
+    final socials =
+        Site.social.entries.where((e) => e.value.isNotEmpty).toList();
     const socialIcons = {
       'Instagram': LucideIcons.camera,
       'Facebook': LucideIcons.users,
@@ -310,7 +309,7 @@ class SiteFooter extends StatelessWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Maha Lakshmi · Dr M Prabhu · Eswaramoorthy · Babu',
+                              'S. Mahalakshmi  · Dr M. Prabhu · A. Eshwaramoorthy · M. Babu',
                               style: AppText.body(
                                 size: 16,
                                 weight: FontWeight.w600,
