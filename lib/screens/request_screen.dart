@@ -354,56 +354,51 @@ class _FormBody extends StatelessWidget {
           title: 'Delivery',
           subtitle: 'One delivery address for every item in this request.',
           children: [
-            _TintedCard(
-              tint: AppColors.green,
+            const _SubSectionHeader(
               icon: LucideIcons.mapPin,
-              iconBg: AppColors.green,
-              iconFg: Colors.white,
-              heading: 'To',
-              badge: 'Delivery',
-              note: 'Where should we deliver it?',
-              children: [
-                text(
-                  'deliveryAddress',
-                  'Delivery address',
-                  required: true,
-                  placeholder: 'House / flat no., street, area',
-                  maxLength: 300,
-                  type: TextInputType.streetAddress,
-                  lines: 3,
-                  autofill: const [AutofillHints.fullStreetAddress],
-                ),
-                _gap,
-                text(
-                  'city',
-                  'City',
-                  required: true,
-                  placeholder: 'e.g. Madurai',
-                  maxLength: 80,
-                  autofill: const [AutofillHints.addressCity],
-                  cap: TextCapitalization.words,
-                ),
-                _gap,
-                text(
-                  'postalCode',
-                  'Postal code',
-                  required: true,
-                  placeholder: 'e.g. 625001',
-                  maxLength: 12,
-                  autofill: const [AutofillHints.postalCode],
-                  cap: TextCapitalization.characters,
-                ),
-                _gap,
-                text(
-                  'additionalInstructions',
-                  'Additional instructions',
-                  optional: true,
-                  placeholder: 'Landmarks, preferred contact time, substitutions you accept…',
-                  maxLength: 600,
-                  type: TextInputType.multiline,
-                  lines: 3,
-                ),
-              ],
+              title: 'Delivery details',
+              subtitle: 'Where should we deliver it?',
+            ),
+            _gap,
+            text(
+              'deliveryAddress',
+              'Delivery address',
+              required: true,
+              placeholder: 'House / flat no., street, area',
+              maxLength: 300,
+              type: TextInputType.streetAddress,
+              lines: 3,
+              autofill: const [AutofillHints.fullStreetAddress],
+            ),
+            _gap,
+            text(
+              'city',
+              'City',
+              required: true,
+              placeholder: 'e.g. Madurai',
+              maxLength: 80,
+              autofill: const [AutofillHints.addressCity],
+              cap: TextCapitalization.words,
+            ),
+            _gap,
+            text(
+              'postalCode',
+              'Postal code',
+              required: true,
+              placeholder: 'e.g. 625001',
+              maxLength: 12,
+              autofill: const [AutofillHints.postalCode],
+              cap: TextCapitalization.characters,
+            ),
+            _gap,
+            text(
+              'additionalInstructions',
+              'Additional instructions',
+              optional: true,
+              placeholder: 'Landmarks, preferred contact time, substitutions you accept…',
+              maxLength: 600,
+              type: TextInputType.multiline,
+              lines: 3,
             ),
           ],
         ),
@@ -656,40 +651,21 @@ class _ItemFieldsCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            const IconBadge(LucideIcons.package, size: 42),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Item $itemNumber',
-                    style: AppText.body(
-                      size: 16,
-                      weight: FontWeight.w800,
-                      color: AppColors.dark,
-                    ),
+        _SubSectionHeader(
+          icon: LucideIcons.package,
+          title: 'Item $itemNumber',
+          subtitle: 'Product and pickup store',
+          trailing: !isPrimary
+              ? IconButton(
+                  tooltip: 'Remove item',
+                  onPressed: () => provider.removeItem(index - 1),
+                  icon: const Icon(
+                    LucideIcons.trash2,
+                    size: 18,
+                    color: AppColors.red600,
                   ),
-                  Text(
-                    'Product and pickup store',
-                    style: AppText.body(size: 12, color: AppColors.muted),
-                  ),
-                ],
-              ),
-            ),
-            if (!isPrimary)
-              IconButton(
-                tooltip: 'Remove item',
-                onPressed: () => provider.removeItem(index - 1),
-                icon: const Icon(
-                  LucideIcons.trash2,
-                  size: 18,
-                  color: AppColors.red600,
-                ),
-              ),
-          ],
+                )
+              : null,
         ),
         const SizedBox(height: 20),
         field(
@@ -762,107 +738,46 @@ class _ItemFieldsCard extends StatelessWidget {
   }
 }
 
-class _TintedCard extends StatelessWidget {
-  const _TintedCard({
-    required this.tint,
+class _SubSectionHeader extends StatelessWidget {
+  const _SubSectionHeader({
     required this.icon,
-    required this.iconBg,
-    required this.iconFg,
-    required this.heading,
-    required this.badge,
-    required this.note,
-    required this.children,
+    required this.title,
+    required this.subtitle,
+    this.trailing,
   });
 
-  final Color tint;
   final IconData icon;
-  final Color iconBg;
-  final Color iconFg;
-  final String heading;
-  final String badge;
-  final String note;
-  final List<Widget> children;
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    final isGreen = tint == AppColors.green;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            tint.withValues(alpha: isGreen ? 0.10 : 0.20),
-            Colors.white,
-            Colors.white,
-          ],
-        ),
-        boxShadow: AppShadows.soft,
-        border: Border.all(color: tint.withValues(alpha: isGreen ? 0.2 : 0.3)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Row(
+      children: [
+        IconBadge(icon, size: 42),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconBadge(icon, size: 48, color: iconBg, iconColor: iconFg),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: 8,
-                      children: [
-                        Text(
-                          heading.toUpperCase(),
-                          style: AppText.body(
-                            size: 12,
-                            weight: FontWeight.w800,
-                            letterSpacing: 1.9,
-                            color: AppColors.dark,
-                          ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: const Color(0x0D000000)),
-                          ),
-                          child: Text(
-                            badge.toUpperCase(),
-                            style: AppText.body(
-                              size: 11,
-                              weight: FontWeight.w700,
-                              letterSpacing: 0.8,
-                              color: AppColors.muted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      note,
-                      style: AppText.body(size: 14, color: AppColors.muted),
-                    ),
-                  ],
+              Text(
+                title,
+                style: AppText.body(
+                  size: 16,
+                  weight: FontWeight.w800,
+                  color: AppColors.dark,
                 ),
+              ),
+              Text(
+                subtitle,
+                style: AppText.body(size: 12, color: AppColors.muted),
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          ...children,
-        ],
-      ),
+        ),
+        if (trailing != null) trailing!,
+      ],
     );
   }
 }
