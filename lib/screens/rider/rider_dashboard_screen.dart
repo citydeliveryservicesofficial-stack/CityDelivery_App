@@ -807,58 +807,32 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen>
   }
 
   Future<void> _changePassword(RiderSessionProvider p) async {
-    final current = TextEditingController();
-    final next = TextEditingController();
     if (!mounted) return;
-    final submit = await showDialog<bool>(
+    final ok = await showGeneralDialog<bool>(
       context: context,
-      builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: Text(
-          'Change password',
-          style: AppText.display(size: 19, color: AppColors.dark),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: current,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'Current password'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: next,
-              obscureText: true,
-              decoration: const InputDecoration(labelText: 'New password'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('Save'),
-          ),
-        ],
-      ),
-    );
-    if (submit == true && mounted) {
-      final ok = await p.changePassword(current.text, next.text);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              ok
-                  ? 'Password changed.'
-                  : (p.error ?? 'Could not change password.'),
-            ),
+      barrierDismissible: true,
+      barrierLabel: 'Change password',
+      barrierColor: Colors.black.withValues(alpha: 0.55),
+      transitionDuration: const Duration(milliseconds: 280),
+      pageBuilder: (context, _, __) => _ChangePasswordDialog(provider: p),
+      transitionBuilder: (context, anim, _, child) {
+        final curved = CurvedAnimation(
+          parent: anim,
+          curve: const Cubic(0.22, 1, 0.36, 1),
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.92, end: 1.0).animate(curved),
+            child: child,
           ),
         );
-      }
+      },
+    );
+    if (ok == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Password changed.')),
+      );
     }
   }
 
@@ -1832,6 +1806,309 @@ class _Empty3DState extends StatelessWidget {
             style: AppText.body(size: 13, color: AppColors.muted),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ChangePasswordDialog extends StatefulWidget {
+  const _ChangePasswordDialog({required this.provider});
+  final RiderSessionProvider provider;
+
+  @override
+  State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
+}
+
+class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
+  final _current = TextEditingController();
+  final _next = TextEditingController();
+  bool _obscureCurrent = true;
+  bool _obscureNext = true;
+  bool _saving = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _current.dispose();
+    _next.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    if (_saving) return;
+    if (_current.text.isEmpty || _next.text.isEmpty) {
+      setState(() => _error = 'Please fill in both password fields.');
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _error = null;
+    });
+    final ok = await widget.provider.changePassword(_current.text, _next.text);
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context, true);
+    } else {
+      setState(() {
+        _saving = false;
+        _error = widget.provider.error ?? 'Could not change password.';
+      });
+    }
+  }
+
+  Widget _passwordField({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+    required bool obscure,
+    required VoidCallback onToggle,
+    TextInputAction? action,
+    ValueChanged<String>? onSubmitted,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: AppText.body(
+            size: 13,
+            weight: FontWeight.w800,
+            color: AppColors.dark,
+          ),
+        ),
+        const SizedBox(height: 6),
+        TextField(
+          controller: controller,
+          obscureText: obscure,
+          textInputAction: action,
+          onSubmitted: onSubmitted,
+          style: AppText.body(
+            size: 14.5,
+            weight: FontWeight.w600,
+            color: AppColors.dark,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: AppText.body(
+              size: 13.5,
+              color: AppColors.muted.withValues(alpha: 0.75),
+            ),
+            filled: true,
+            fillColor: AppColors.light,
+            prefixIcon: const Icon(
+              LucideIcons.lock,
+              size: 17,
+              color: AppColors.green,
+            ),
+            suffixIcon: IconButton(
+              onPressed: onToggle,
+              tooltip: obscure ? 'Show password' : 'Hide password',
+              icon: Icon(
+                obscure ? LucideIcons.eye : LucideIcons.eyeOff,
+                size: 18,
+                color: AppColors.muted,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 14,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0x14000000)),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: Color(0x14000000)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: const BorderSide(color: AppColors.green, width: 1.8),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: AppShadows.lift,
+            border: Border.all(color: const Color(0x14000000)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.fromLTRB(20, 18, 16, 18),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.dark, Color(0xFF1A281F)],
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const IconBadge(
+                        LucideIcons.shieldCheck,
+                        size: 44,
+                        radius: 14,
+                        shadow: false,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'SECURITY',
+                              style: AppText.body(
+                                size: 10.5,
+                                weight: FontWeight.w800,
+                                letterSpacing: 1.7,
+                                color: AppColors.yellow,
+                              ),
+                            ),
+                            Text(
+                              'Change password',
+                              style: AppText.display(
+                                size: 19,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed:
+                            _saving ? null : () => Navigator.pop(context, false),
+                        icon: const Icon(
+                          LucideIcons.x,
+                          size: 18,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _passwordField(
+                        label: 'Current password',
+                        hint: 'Enter current password',
+                        controller: _current,
+                        obscure: _obscureCurrent,
+                        action: TextInputAction.next,
+                        onToggle: () => setState(
+                          () => _obscureCurrent = !_obscureCurrent,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      _passwordField(
+                        label: 'New password',
+                        hint: 'Enter new password',
+                        controller: _next,
+                        obscure: _obscureNext,
+                        action: TextInputAction.done,
+                        onSubmitted: (_) => _submit(),
+                        onToggle: () =>
+                            setState(() => _obscureNext = !_obscureNext),
+                      ),
+                      if (_error != null) ...[
+                        const SizedBox(height: 14),
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: AppColors.red50,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: AppColors.red100),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                LucideIcons.triangleAlert,
+                                size: 17,
+                                color: AppColors.red600,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  _error!,
+                                  style: AppText.body(
+                                    size: 12.5,
+                                    weight: FontWeight.w700,
+                                    color: AppColors.red700,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 22),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _saving
+                                  ? null
+                                  : () => Navigator.pop(context, false),
+                              style: OutlinedButton.styleFrom(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 15),
+                                side: const BorderSide(
+                                  color: Color(0x1F000000),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                              ),
+                              child: Text(
+                                'Cancel',
+                                style: AppText.body(
+                                  size: 14,
+                                  weight: FontWeight.w800,
+                                  color: AppColors.dark,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 2,
+                            child: BrandButton(
+                              label: _saving ? 'Saving…' : 'Save password',
+                              leading: LucideIcons.check,
+                              expand: true,
+                              loading: _saving,
+                              onPressed: _saving ? null : _submit,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
