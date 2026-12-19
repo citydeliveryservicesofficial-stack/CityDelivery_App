@@ -1043,7 +1043,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen>
   }
 }
 
-class _HistoryFilters extends StatelessWidget {
+class _HistoryFilters extends StatefulWidget {
   const _HistoryFilters({
     required this.selected,
     required this.onSelected,
@@ -1065,14 +1065,45 @@ class _HistoryFilters extends StatelessWidget {
   final ValueChanged<String>? onToChanged;
 
   @override
+  State<_HistoryFilters> createState() => _HistoryFiltersState();
+}
+
+class _HistoryFiltersState extends State<_HistoryFilters> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.search);
+  }
+
+  @override
+  void didUpdateWidget(covariant _HistoryFilters oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.search != widget.search &&
+        _searchController.text != widget.search) {
+      _searchController.value = TextEditingValue(
+        text: widget.search,
+        selection: TextSelection.collapsed(offset: widget.search.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     const filters = ['All', 'Today', 'Yesterday', 'Last week', 'Last year', 'Custom'];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
-          controller: TextEditingController(text: search),
-          onChanged: onSearchChanged,
+          controller: _searchController,
+          onChanged: widget.onSearchChanged,
           decoration: InputDecoration(
             hintText: 'Search order, customer or phone',
             prefixIcon: const Icon(LucideIcons.search, size: 19),
@@ -1093,17 +1124,17 @@ class _HistoryFilters extends StatelessWidget {
               for (final filter in filters) ...[
                 ChoiceChip(
                   label: Text(filter),
-                  selected: selected == filter,
-                  onSelected: (_) => onSelected(filter),
+                  selected: widget.selected == filter,
+                  onSelected: (_) => widget.onSelected(filter),
                   selectedColor: AppColors.dark,
                   backgroundColor: Colors.white,
                   labelStyle: AppText.body(
                     size: 12,
                     weight: FontWeight.w800,
-                    color: selected == filter ? Colors.white : AppColors.dark,
+                    color: widget.selected == filter ? Colors.white : AppColors.dark,
                   ),
                   side: BorderSide(
-                    color: selected == filter
+                    color: widget.selected == filter
                         ? AppColors.dark
                         : Colors.black.withValues(alpha: 0.08),
                   ),
@@ -1122,16 +1153,16 @@ class _HistoryFilters extends StatelessWidget {
             Expanded(
               child: _HistoryDateField(
                 label: 'From',
-                value: from,
-                onChanged: onFromChanged,
+                value: widget.from,
+                onChanged: widget.onFromChanged,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _HistoryDateField(
                 label: 'To',
-                value: to,
-                onChanged: onToChanged,
+                value: widget.to,
+                onChanged: widget.onToChanged,
               ),
             ),
           ],
