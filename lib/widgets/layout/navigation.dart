@@ -24,6 +24,8 @@ class Routes {
   static const becomeRider = '/become-a-rider';
   static const riderRegister = '/rider/register';
   static const riderStatus = '/rider/status';
+  static const riderLogin = '/rider/login';
+  static const riderDashboard = '/rider/dashboard';
   static const becomeFranchise = '/become-a-franchise';
   static const franchiseRegister = '/franchise/register';
   static const franchiseStatus = '/franchise/status';
@@ -92,37 +94,37 @@ class AppBottomNav extends StatelessWidget {
 
   static const _destinations =
       <({String route, String label, IconData icon, bool primary})>[
-        (
-          route: Routes.home,
-          label: 'Home',
-          icon: LucideIcons.home,
-          primary: false,
-        ),
-        (
-          route: Routes.becomeRider,
-          label: 'Rider',
-          icon: LucideIcons.bike,
-          primary: false,
-        ),
-        (
-          route: Routes.request,
-          label: 'Request',
-          icon: LucideIcons.clipboardList,
-          primary: true,
-        ),
-        (
-          route: Routes.becomeFranchise,
-          label: 'Franchise',
-          icon: LucideIcons.handshake,
-          primary: false,
-        ),
-        (
-          route: Routes.requestStatus,
-          label: 'Status',
-          icon: LucideIcons.clipboardCheck,
-          primary: false,
-        ),
-      ];
+    (
+      route: Routes.home,
+      label: 'Home',
+      icon: LucideIcons.home,
+      primary: false,
+    ),
+    (
+      route: Routes.becomeRider,
+      label: 'Rider',
+      icon: LucideIcons.bike,
+      primary: false,
+    ),
+    (
+      route: Routes.request,
+      label: 'Request',
+      icon: LucideIcons.clipboardList,
+      primary: true,
+    ),
+    (
+      route: Routes.becomeFranchise,
+      label: 'Franchise',
+      icon: LucideIcons.handshake,
+      primary: false,
+    ),
+    (
+      route: Routes.requestStatus,
+      label: 'Status',
+      icon: LucideIcons.clipboardCheck,
+      primary: false,
+    ),
+  ];
 
   /// Largest bottom inset from every source, so 3-button / gesture navigation
   /// bars can never cover the bar.
@@ -510,7 +512,8 @@ class _RiderPainter extends CustomPainter {
             const Color(0xFFFFF3B0).withValues(alpha: 0.85),
             const Color(0xFFFFF3B0).withValues(alpha: 0),
           ],
-        ).createShader(Rect.fromCircle(center: const Offset(71, 27), radius: 7)),
+        ).createShader(
+            Rect.fromCircle(center: const Offset(71, 27), radius: 7)),
     );
     canvas.drawCircle(const Offset(70, 27), 2.1, Paint()..color = Colors.white);
   }
@@ -649,7 +652,8 @@ class _RiderPainter extends CustomPainter {
     );
 
     // seat
-    final seat = RRect.fromLTRBR(30, 29.5, 50, 33.6, const Radius.circular(2.2));
+    final seat =
+        RRect.fromLTRBR(30, 29.5, 50, 33.6, const Radius.circular(2.2));
     canvas.drawRRect(seat, Paint()..color = const Color(0xFF232826));
     canvas.drawLine(
       const Offset(32, 30.5),
@@ -678,7 +682,8 @@ class _RiderPainter extends CustomPainter {
         ..strokeCap = StrokeCap.round,
     );
     canvas.drawOval(
-      Rect.fromCenter(center: const Offset(59.6, 15.6), width: 3.4, height: 2.2),
+      Rect.fromCenter(
+          center: const Offset(59.6, 15.6), width: 3.4, height: 2.2),
       Paint()..color = const Color(0xFFB8C4CC),
     );
 
@@ -853,7 +858,8 @@ class _RiderPainter extends CustomPainter {
     );
 
     // helmet shell
-    final helmetRect = Rect.fromCircle(center: const Offset(48.6, 8.2), radius: 7);
+    final helmetRect =
+        Rect.fromCircle(center: const Offset(48.6, 8.2), radius: 7);
     final helmet = Path()
       ..addArc(helmetRect, math.pi * 0.92, math.pi * 1.2)
       ..lineTo(48.6, 8.2)
@@ -873,7 +879,8 @@ class _RiderPainter extends CustomPainter {
       Paint()..color = _yellow,
     );
     // visor
-    final visor = RRect.fromLTRBR(51, 6.2, 57.4, 10.8, const Radius.circular(1.8));
+    final visor =
+        RRect.fromLTRBR(51, 6.2, 57.4, 10.8, const Radius.circular(1.8));
     canvas.drawRRect(
       visor,
       Paint()
@@ -1112,7 +1119,11 @@ class _AppBottomNavItemState extends State<_AppBottomNavItem> {
               ? const LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFF4A4120), Color(0xFF2A2410), AppColors.dark],
+                  colors: [
+                    Color(0xFF4A4120),
+                    Color(0xFF2A2410),
+                    AppColors.dark
+                  ],
                 )
               : null,
           border: active

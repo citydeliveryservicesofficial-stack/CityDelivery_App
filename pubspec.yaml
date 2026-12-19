@@ -31,11 +31,11 @@ dev_dependencies:
 
 flutter_launcher_icons:
   android: true
-  ios: true
-  image_path: "assets/icon/app_icon.png"
+  ios: false
+  image_path: "assets/Logo.png"
   remove_alpha_ios: true
   adaptive_icon_background: "#FFC928"
-  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  adaptive_icon_foreground: "assets/Logo.png"
 
 flutter:
   uses-material-design: true

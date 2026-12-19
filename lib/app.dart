@@ -15,6 +15,7 @@ import 'providers/request_status_provider.dart';
 import 'providers/rider_application_provider.dart';
 import 'providers/site_config_provider.dart';
 import 'providers/rider_status_provider.dart';
+import 'providers/rider_session_provider.dart';
 import 'screens/about_screen.dart';
 import 'screens/contact_screen.dart';
 import 'screens/gallery_detail_screen.dart';
@@ -31,12 +32,16 @@ import 'screens/request_screen.dart';
 import 'screens/request_history_screen.dart';
 import 'screens/request_status_screen.dart';
 import 'screens/rider/become_rider_screen.dart';
+import 'screens/rider/rider_dashboard_screen.dart';
 import 'screens/rider/rider_register_screen.dart';
 import 'screens/rider/rider_status_screen.dart';
+import 'screens/rider/rider_login_screen.dart';
 import 'widgets/layout/navigation.dart';
 
 class CityDeliveryApp extends StatelessWidget {
-  const CityDeliveryApp({super.key});
+  const CityDeliveryApp({super.key, this.hasRiderSession = false});
+
+  final bool hasRiderSession;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +88,9 @@ class CityDeliveryApp extends StatelessWidget {
           create: (c) => RiderStatusProvider(c.read<ApiService>()),
         ),
         ChangeNotifierProvider(
+          create: (c) => RiderSessionProvider(c.read<ApiService>()),
+        ),
+        ChangeNotifierProvider(
           create: (c) => FranchiseProvider(
             c.read<ApiService>(),
             c.read<DraftStorage>(),
@@ -93,7 +101,7 @@ class CityDeliveryApp extends StatelessWidget {
         title: Site.name,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light,
-        initialRoute: Routes.home,
+        initialRoute: hasRiderSession ? Routes.riderDashboard : Routes.home,
         onGenerateRoute: _onGenerateRoute,
         onUnknownRoute: (s) => _fade(const NotFoundScreen(), s),
       ),
@@ -140,6 +148,8 @@ class CityDeliveryApp extends StatelessWidget {
       Routes.becomeRider => const BecomeRiderScreen(),
       Routes.riderRegister => const RiderRegisterScreen(),
       Routes.riderStatus => const RiderStatusScreen(),
+      Routes.riderLogin => const RiderLoginScreen(),
+      Routes.riderDashboard => const RiderDashboardScreen(),
       Routes.becomeFranchise => const BecomeFranchiseScreen(),
       Routes.franchiseRegister => const FranchiseRegisterScreen(),
       Routes.franchiseStatus => const FranchiseStatusScreen(),

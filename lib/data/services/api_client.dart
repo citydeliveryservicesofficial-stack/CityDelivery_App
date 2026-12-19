@@ -21,13 +21,19 @@ class ApiClient {
   ApiClient({http.Client? client}) : _client = client ?? http.Client();
 
   final http.Client _client;
+  String? authToken;
+
+  Map<String, String> _headers() => {
+        'Accept': 'application/json',
+        if (authToken != null) 'Authorization': 'Bearer $authToken',
+      };
 
   Uri _uri(String path) => Uri.parse('${ApiConfig.baseUrl}$path');
 
   Future<Map<String, dynamic>> getJson(String path) async {
     return _handle(
       () => _client
-          .get(_uri(path), headers: const {'Accept': 'application/json'})
+          .get(_uri(path), headers: _headers())
           .timeout(ApiConfig.jsonTimeout),
     );
   }
@@ -40,14 +46,20 @@ class ApiClient {
       () => _client
           .post(
             _uri(path),
-            headers: const {
-              'Content-Type': 'application/json',
-              'Accept': 'application/json',
-            },
+            headers: {..._headers(), 'Content-Type': 'application/json'},
             body: jsonEncode(body),
           )
           .timeout(ApiConfig.jsonTimeout),
     );
+  }
+
+  Future<Map<String, dynamic>> patchJson(
+      String path, Map<String, dynamic> body) async {
+    return _handle(() => _client
+        .patch(_uri(path),
+            headers: {..._headers(), 'Content-Type': 'application/json'},
+            body: jsonEncode(body))
+        .timeout(ApiConfig.jsonTimeout));
   }
 
   /// Equivalent of `fetch(url, { method: 'POST', body: FormData })`.
@@ -60,6 +72,8 @@ class ApiClient {
     return _handle(() async {
       final request = http.MultipartRequest('POST', _uri(path));
       request.headers['Accept'] = 'application/json';
+      if (authToken != null)
+        request.headers['Authorization'] = 'Bearer $authToken';
 
       final counts = <String, int>{};
       for (final f in fields) {
@@ -83,9 +97,8 @@ class ApiClient {
           ),
         );
       }
-      final streamed = await _client
-          .send(request)
-          .timeout(ApiConfig.uploadTimeout);
+      final streamed =
+          await _client.send(request).timeout(ApiConfig.uploadTimeout);
       return http.Response.fromStream(streamed)
           .timeout(ApiConfig.uploadTimeout);
     });

@@ -35,7 +35,9 @@ class _SiteNavbarState extends State<SiteNavbar> {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.of(context).size.width;
-    final showCtas = width >= 640;
+    // Keep the logo and actions inside compact tablet widths; the menu drawer
+    // already provides these actions below this breakpoint.
+    final showCtas = width >= 900;
     final showLinks = width >= 1024;
     final showFranchiseCta = width >= 1280;
     final top = MediaQuery.of(context).padding.top;
@@ -419,9 +421,12 @@ class _SiteNavbarState extends State<SiteNavbar> {
         padding: const EdgeInsets.symmetric(horizontal: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: active ? AppColors.yellow : Colors.white.withValues(alpha: 0.1),
+          color:
+              active ? AppColors.yellow : Colors.white.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(16),
-          border: active ? null : Border.all(color: Colors.white.withValues(alpha: 0.15)),
+          border: active
+              ? null
+              : Border.all(color: Colors.white.withValues(alpha: 0.15)),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

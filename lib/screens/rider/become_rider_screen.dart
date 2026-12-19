@@ -95,7 +95,8 @@ class BecomeRiderScreen extends StatelessWidget {
         PageHero(
           eyebrow: 'Rider onboarding',
           title: 'Ride with City Delivery Services',
-          description: 'We are accepting rider applications in Vellore. Submit your details, track your status and complete onboarding if approved.',
+          description:
+              'We are accepting rider applications in Vellore. Submit your details, track your status and complete onboarding if approved.',
           child: Column(
             children: [
               BrandButton(
@@ -109,6 +110,13 @@ class BecomeRiderScreen extends StatelessWidget {
                 outline: true,
                 expand: true,
                 onPressed: () => AppNav.push(context, Routes.riderStatus),
+              ),
+              const SizedBox(height: 12),
+              BrandButton(
+                label: 'Rider login',
+                outline: true,
+                expand: true,
+                onPressed: () => AppNav.push(context, Routes.riderLogin),
               ),
             ],
           ),
