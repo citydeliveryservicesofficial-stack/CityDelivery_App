@@ -47,9 +47,13 @@ class _SitePageState extends State<SitePage> {
 
   @override
   Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
+    final bottom = MediaQuery.of(context).viewPadding.bottom;
     return Scaffold(
       backgroundColor: AppColors.light,
+      // Keep the fixed site navigation at the screen bottom when the IME
+      // opens. The keyboard should overlay the page instead of resizing the
+      // Stack that contains the navigation bar.
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           ListView(

@@ -82,8 +82,7 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen>
             'Completed and past deliveries you handled.',
             LucideIcons.history,
             _historyFilter,
-            (value) =>
-                setState(() => _historyFilter = value),
+            (value) => setState(() => _historyFilter = value),
             _historySearch,
             (value) => setState(() => _historySearch = value),
             _historyFrom,
@@ -103,6 +102,10 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen>
 
         return Scaffold(
           backgroundColor: AppColors.light,
+          // Keep the dashboard navigation fixed at the bottom when the
+          // keyboard opens. The scrollable page can still be moved manually
+          // without the navigation bar jumping above the keyboard.
+          resizeToAvoidBottomInset: false,
           extendBody: true,
           body: Container(
             decoration: const BoxDecoration(
@@ -344,18 +347,16 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen>
     List<Map<String, dynamic>> list,
     String title,
     String subtitle,
-    IconData icon,
-    [
-      String? historyFilter,
-      ValueChanged<String>? onHistoryFilterChanged,
-      String search = '',
-      ValueChanged<String>? onSearchChanged,
-      String from = '',
-      ValueChanged<String>? onFromChanged,
-      String to = '',
-      ValueChanged<String>? onToChanged,
-    ]
-  ) {
+    IconData icon, [
+    String? historyFilter,
+    ValueChanged<String>? onHistoryFilterChanged,
+    String search = '',
+    ValueChanged<String>? onSearchChanged,
+    String from = '',
+    ValueChanged<String>? onFromChanged,
+    String to = '',
+    ValueChanged<String>? onToChanged,
+  ]) {
     final filtered = historyFilter == null
         ? list
         : list
@@ -957,9 +958,8 @@ class _RiderDashboardScreenState extends State<RiderDashboardScreen>
                   style: AppText.body(
                     size: 16,
                     weight: FontWeight.w800,
-                  color: unavailable
-                      ? const Color(0xFF4B5563)
-                      : AppColors.dark,
+                    color:
+                        unavailable ? const Color(0xFF4B5563) : AppColors.dark,
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -1071,7 +1071,14 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
 
   @override
   Widget build(BuildContext context) {
-    const filters = ['All', 'Today', 'Yesterday', 'Last week', 'Last year', 'Custom'];
+    const filters = [
+      'All',
+      'Today',
+      'Yesterday',
+      'Last week',
+      'Last year',
+      'Custom'
+    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1105,7 +1112,9 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
                   labelStyle: AppText.body(
                     size: 12,
                     weight: FontWeight.w800,
-                    color: widget.selected == filter ? Colors.white : AppColors.dark,
+                    color: widget.selected == filter
+                        ? Colors.white
+                        : AppColors.dark,
                   ),
                   side: BorderSide(
                     color: widget.selected == filter
@@ -1993,8 +2002,9 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog> {
                         ),
                       ),
                       IconButton(
-                        onPressed:
-                            _saving ? null : () => Navigator.pop(context, false),
+                        onPressed: _saving
+                            ? null
+                            : () => Navigator.pop(context, false),
                         icon: const Icon(
                           LucideIcons.x,
                           size: 18,

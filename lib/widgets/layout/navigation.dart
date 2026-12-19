@@ -134,10 +134,11 @@ class AppBottomNav extends StatelessWidget {
     final rawViewPadding = view.viewPadding.bottom / view.devicePixelRatio;
     final rawSystemGesture =
         view.systemGestureInsets.bottom / view.devicePixelRatio;
-    var inset = math.max(
-      math.max(mq.padding.bottom, mq.viewPadding.bottom),
-      rawViewPadding,
-    );
+    // `MediaQuery.padding.bottom` includes the keyboard/IME inset. Use
+    // `viewPadding` instead so this navigation bar does not move upward when
+    // a text field opens the keyboard. `viewPadding` represents only the
+    // permanent system navigation area.
+    var inset = math.max(mq.viewPadding.bottom, rawViewPadding);
     // Gesture insets can be large on some OEMs; only trust them on Android.
     if (defaultTargetPlatform == TargetPlatform.android) {
       inset = math.max(inset, math.min(rawSystemGesture, 48));
