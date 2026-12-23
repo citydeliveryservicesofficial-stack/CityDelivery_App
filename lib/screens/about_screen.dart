@@ -36,6 +36,15 @@ class AboutScreen extends StatelessWidget {
     ),
   ];
 
+  static const _leaders = [
+    ('G. Saranya', 'Founder, Non Executive'),
+    ('G. Gopinath', 'Co Founder, Executive Director - Business Development'),
+    ('S. Mahalakshmi', 'Co Founder, Executive Director - Finance'),
+    ('A. Eswaramoorthy', 'Co Founder, Executive Director - HR&GS'),
+    ('M. Prabhu', 'Co Founder, Executive Director - Planning'),
+    ('M. Babu', 'Co Founder, Executive Director - Operations'),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return SitePage(
@@ -44,7 +53,8 @@ class AboutScreen extends StatelessWidget {
         const PageHero(
           eyebrow: 'About us',
           title: 'Convenience, made personal.',
-          description: 'City Delivery Services is a request-based service: you tell us what you need and where it is from, and our team works with you on the next steps.',
+          description:
+              'City Delivery Services is a request-based service: you tell us what you need and where it is from, and our team works with you on the next steps.',
         ),
         ContainerX(
           child: Padding(
@@ -123,7 +133,8 @@ class AboutScreen extends StatelessWidget {
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 height: double.infinity,
-                                semanticLabel: 'City Delivery Services courier delivering products around the city',
+                                semanticLabel:
+                                    'City Delivery Services courier delivering products around the city',
                               ),
                             ),
                           ],
@@ -131,6 +142,92 @@ class AboutScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Container(
+          color: AppColors.dark,
+          padding: const EdgeInsets.symmetric(vertical: 80),
+          child: ContainerX(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SectionHeading(
+                  dark: true,
+                  eyebrow: 'The people behind the service',
+                  title: 'Our leadership team',
+                  description:
+                      'A leadership team bringing local knowledge, care and operational experience to every delivery.',
+                ),
+                const SizedBox(height: 40),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = constraints.maxWidth > 700
+                        ? (constraints.maxWidth - 20) / 2
+                        : constraints.maxWidth;
+                    return Wrap(
+                      spacing: 20,
+                      runSpacing: 20,
+                      children: [
+                        for (final leader in _leaders)
+                          SizedBox(
+                            width: width,
+                            child: Container(
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.06),
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.1)),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 24,
+                                    backgroundColor: AppColors.yellow,
+                                    child: Text(
+                                      leader.$1.substring(0, 1),
+                                      style: AppText.body(
+                                        size: 18,
+                                        weight: FontWeight.w900,
+                                        color: AppColors.dark,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          leader.$1,
+                                          style: AppText.display(
+                                              size: 19, color: Colors.white),
+                                        ),
+                                        const SizedBox(height: 5),
+                                        Text(
+                                          leader.$2,
+                                          style: AppText.body(
+                                            size: 13,
+                                            height: 1.35,
+                                            weight: FontWeight.w700,
+                                            color: AppColors.yellow,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),

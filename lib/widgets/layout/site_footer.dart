@@ -281,7 +281,7 @@ class SiteFooter extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'FOUNDER & CHAIRMAN',
+                              'LEADERSHIP TEAM',
                               style: AppText.body(
                                 size: 13,
                                 weight: FontWeight.w700,
@@ -290,32 +290,18 @@ class SiteFooter extends StatelessWidget {
                               ),
                             ),
                             const SizedBox(height: 4),
-                            Text(
-                              'Gopinath',
-                              style: AppText.display(
-                                size: 24,
-                                color: Colors.white,
-                              ),
-                            ),
-                            const SizedBox(height: 20),
-                            Text(
-                              'CO-FOUNDERS',
-                              style: AppText.body(
-                                size: 13,
-                                weight: FontWeight.w700,
-                                letterSpacing: 2,
-                                color: AppColors.yellow,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'S. Mahalakshmi  · Dr M. Prabhu · A. Eshwaramoorthy · M. Babu',
-                              style: AppText.body(
-                                size: 16,
-                                weight: FontWeight.w600,
-                                color: Colors.white,
-                              ),
-                            ),
+                            const _FooterLeader(
+                                'G. Saranya', 'Founder, Non Executive'),
+                            const _FooterLeader('G. Gopinath',
+                                'Co Founder, Executive Director - Business Development'),
+                            const _FooterLeader('S. Mahalakshmi',
+                                'Co Founder, Executive Director - Finance'),
+                            const _FooterLeader('A. Eswaramoorthy',
+                                'Co Founder, Executive Director - HR&GS'),
+                            const _FooterLeader('M. Prabhu',
+                                'Co Founder, Executive Director - Planning'),
+                            const _FooterLeader('M. Babu',
+                                'Co Founder, Executive Director - Operations'),
                           ],
                         ),
                       ),
@@ -327,6 +313,35 @@ class SiteFooter extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _FooterLeader extends StatelessWidget {
+  const _FooterLeader(this.name, this.role);
+
+  final String name;
+  final String role;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 7),
+      child: RichText(
+        text: TextSpan(
+          style: AppText.body(size: 13, color: Colors.white70, height: 1.35),
+          children: [
+            TextSpan(
+              text: '$name — ',
+              style: const TextStyle(
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            TextSpan(text: role),
+          ],
+        ),
       ),
     );
   }
